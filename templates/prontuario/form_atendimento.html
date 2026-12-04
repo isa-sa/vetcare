@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Registrar Atendimento Clínico - VetCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">
+                    {% if consulta %}
+                        Atendimento da Consulta #{{ consulta.id }} — {{ consulta.pet.nome }}
+                    {% else %}
+                        Registrar Atendimento Clínico
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors|striptags }}</div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.pet.label }}</label>
+                        {{ form.pet }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.anamnese.label }}</label>
+                        {{ form.anamnese }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.diagnostico.label }}</label>
+                        {{ form.diagnostico }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ form.observacoes.label }}</label>
+                        {{ form.observacoes }}
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="text-primary mb-3">Prescrição Médica</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.produto_estoque.label }}</label>
+                            {{ form.produto_estoque }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ form.medicamento_nome.label }}</label>
+                            {{ form.medicamento_nome }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">{{ form.quantidade_dispensada.label }}</label>
+                            {{ form.quantidade_dispensada }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">{{ form.dosagem.label }}</label>
+                            {{ form.dosagem }}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">{{ form.posologia.label }}</label>
+                            {{ form.posologia }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="text-success mb-3">Cobrança do Atendimento</h5>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">{{ form.valor_consulta.label }}</label>
+                        {{ form.valor_consulta }}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'listar_prontuarios' %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-success">Finalizar Atendimento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

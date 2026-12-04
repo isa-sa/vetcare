@@ -58,8 +58,10 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
                                     {% if c.status == 'AGENDADA' %}
-                                        <span class="badge bg-primary">Agendada</span>
+                                    <a href="{% url 'registrar_atendimento' c.id %}" class="btn btn-sm btn-primary">Atender / Prontuário</a>    
+                                    <span class="badge bg-primary">Agendada</span>
                                     {% elif c.status == 'EM_ATENDIMENTO' %}
+                                    <a href="{% url 'registrar_atendimento' c.id %}" class="btn btn-sm btn-primary">Atender / Prontuário</a>
                                         <span class="badge bg-warning text-dark">Em Atendimento</span>
                                     {% elif c.status == 'CONCLUIDA' %}
                                         <span class="badge bg-success">Concluída</span>

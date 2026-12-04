@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Prontuários Clínicos - VetCare{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Prontuários Clínicos</h2>
+    <a href="{% url 'registrar_atendimento_avulso' %}" class="btn btn-primary">+ Novo Atendimento</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if prontuarios %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Data</th>
+                        <th>Paciente (Pet)</th>
+                        <th>Tutor</th>
+                        <th>Veterinário</th>
+                        <th>Diagnóstico</th>
+                        <th>Prescrição</th>
+                        <th class="text-end">Histórico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prontuarios %}
+                    <tr>
+                        <td>{{ p.data_atendimento|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-semibold">{{ p.pet.nome }}</td>
+                        <td>{{ p.pet.tutor.nome }}</td>
+                        <td>{{ p.veterinario.username }}</td>
+                        <td>{{ p.diagnostico|truncatechars:50 }}</td>
+                        <td>
+                            {% for item in p.prescricoes.all %}
+                                <span class="badge bg-info text-dark">{{ item.medicamento_nome }} ({{ item.quantidade_dispensada }}x)</span>
+                            {% empty %}
+                                <span class="text-muted small">—</span>
+                            {% endfor %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'historico_pet' p.pet.id %}" class="btn btn-sm btn-outline-primary">Ficha Completa</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">Nenhum atendimento clínico registrado ainda.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

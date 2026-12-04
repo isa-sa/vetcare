@@ -37,16 +37,25 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             {% if user.is_authenticated %}
             <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="/">Início</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'listar_clientes' %}">Tutores e Pets</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'listar_agenda' %}">Agendamentos</a>
-                </li>
-            </ul>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'painel' %}">Início</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'listar_clientes' %}">Tutores e Pets</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'listar_agenda' %}">Agenda Diária</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'listar_prontuarios' %}">Prontuários</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'listar_estoque' %}">Estoque</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'listar_faturas' %}">Financeiro</a>
+    </li>
+</ul>
             <span class="navbar-text text-white me-3">
                 Olá, <strong>{{ user.username }}</strong>
             </span>

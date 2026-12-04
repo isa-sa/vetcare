@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Estoque e Farmácia - VetCare{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Controle de Estoque e Farmácia</h2>
+        {% if total_criticos > 0 %}
+            <span class="badge bg-danger mt-1">Atenção: {{ total_criticos }} item(ns) em nível crítico!</span>
+        {% endif %}
+    </div>
+    <a href="{% url 'cadastrar_produto' %}" class="btn btn-primary">+ Novo Produto</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        {% if produtos %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Preço Unit.</th>
+                        <th>Saldo Atual</th>
+                        <th>Mínimo</th>
+                        <th>Situação</th>
+                        <th class="text-end">Reposição / Editar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in produtos %}
+                    <tr class="{% if p.em_nivel_critico %}table-danger{% endif %}">
+                        <td class="fw-semibold">{{ p.nome }}</td>
+                        <td>{{ p.get_categoria_display }}</td>
+                        <td>R$ {{ p.preco_unitario }}</td>
+                        <td class="fw-bold">{{ p.quantidade_atual }} {{ p.unidade }}</td>
+                        <td>{{ p.estoque_minimo }} {{ p.unidade }}</td>
+                        <td>
+                            {% if p.em_nivel_critico %}
+                                <span class="badge bg-danger">Estoque Crítico</span>
+                            {% else %}
+                                <span class="badge bg-success">Normal</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <form method="post" action="{% url 'registrar_entrada_estoque' p.id %}" class="d-inline-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="number" name="quantidade" value="1" min="1" class="form-control form-control-sm" style="width: 65px;">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">+ Entrada</button>
+                                </form>
+                                <a href="{% url 'editar_produto' p.id %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">Nenhum medicamento ou insumo cadastrado.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

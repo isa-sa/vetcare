@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Financeiro - VetCare{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Faturamento e Recebimentos</h2>
+    <a href="{% url 'nova_fatura' %}" class="btn btn-primary">+ Nova Fatura Avulsa</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small fw-bold text-uppercase">Total Recebido</div>
+                <h3 class="text-success mb-0">R$ {{ total_recebido|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small fw-bold text-uppercase">Total Pendente a Receber</div>
+                <h3 class="text-warning mb-0">R$ {{ total_pendente|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if faturas %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Data</th>
+                        <th>Tutor</th>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Status</th>
+                        <th class="text-end">Baixa / Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in faturas %}
+                    <tr>
+                        <td>{{ f.id }}</td>
+                        <td>{{ f.criada_em|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-semibold">{{ f.tutor.nome }}</td>
+                        <td>{{ f.descricao }}</td>
+                        <td class="fw-bold">R$ {{ f.valor_total }}</td>
+                        <td>
+                            {% if f.status == 'PAGA' %}
+                                <span class="badge bg-success">Paga ({{ f.get_forma_pagamento_display }})</span>
+                            {% elif f.status == 'PENDENTE' %}
+                                <span class="badge bg-warning text-dark">Pendente</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Cancelada</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if f.status == 'PENDENTE' %}
+                            <div class="d-inline-flex gap-1">
+                                <form method="post" action="{% url 'registrar_pagamento' f.id %}" class="d-inline-flex gap-1">
+                                    {% csrf_token %}
+                                    <select name="forma_pagamento" class="form-select form-select-sm" style="width: 110px;">
+                                        <option value="PIX">Pix</option>
+                                        <option value="CREDITO">Crédito</option>
+                                        <option value="DEBITO">Débito</option>
+                                        <option value="DINHEIRO">Dinheiro</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success">Receber</button>
+                                </form>
+                                <form method="post" action="{% url 'cancelar_fatura' f.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                </form>
+                            </div>
+                            {% else %}
+                                <span class="text-muted small">Encerrada</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">Nenhuma fatura registrada.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

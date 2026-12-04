@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Histórico de {{ pet.nome }} - VetCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Ficha Clínica: {{ pet.nome }}</h2>
+        <p class="text-muted mb-0">
+            {{ pet.get_especie_display }} | Raça: {{ pet.raca|default:"Não informada" }} |
+            Peso: {{ pet.peso_kg|default:"—" }} kg | Tutor: <strong>{{ pet.tutor.nome }}</strong>
+        </p>
+        {% if pet.alergias %}
+            <span class="badge bg-danger mt-1">Alergias: {{ pet.alergias }}</span>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'registrar_vacina' pet.id %}" class="btn btn-outline-success">+ Registrar Vacina</a>
+        <a href="{% url 'registrar_atendimento_avulso' %}" class="btn btn-primary">+ Novo Atendimento</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Carteirinha de Vacinação (RF10) -->
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Carteirinha de Vacinação</div>
+            <div class="card-body">
+                {% if vacinas %}
+                    <ul class="list-group list-group-flush">
+                        {% for v in vacinas %}
+                        <li class="list-group-item px-0">
+                            <div class="fw-semibold">{{ v.nome_vacina }} <small class="text-muted">(Lote: {{ v.lote|default:"—" }})</small></div>
+                            <div class="small text-secondary">
+                                Aplicada em: {{ v.data_aplicacao|date:"d/m/Y" }} |
+                                Reforço: <strong>{{ v.data_proxima_dose|date:"d/m/Y"|default:"Dose única" }}</strong>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small mb-0">Nenhuma vacina registrada para este paciente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Histórico de Prontuários (RF08) -->
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Histórico de Atendimentos e Receitas</div>
+            <div class="card-body">
+                {% if prontuarios %}
+                    {% for p in prontuarios %}
+                    <div class="border rounded p-3 mb-3 bg-light">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Data: <strong>{{ p.data_atendimento|date:"d/m/Y H:i" }}</strong></span>
+                            <span>Vet: {{ p.veterinario.username }}</span>
+                        </div>
+                        <p class="mb-1"><strong>Anamnese:</strong> {{ p.anamnese }}</p>
+                        <p class="mb-1"><strong>Diagnóstico:</strong> {{ p.diagnostico }}</p>
+                        {% if p.prescricoes.all %}
+                            <div class="mt-2 pt-2 border-top">
+                                <strong class="small text-primary">Prescrição:</strong>
+                                <ul class="mb-0 small">
+                                    {% for item in p.prescricoes.all %}
+                                        <li>{{ item.medicamento_nome }} ({{ item.quantidade_dispensada }}x) — {{ item.dosagem }} | {{ item.posologia }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-0">Nenhum atendimento registrado no histórico.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
