@@ -12,7 +12,7 @@ O sistema está organizado em **6 domínios (Django Apps)** integrados:
 
 ### 1. Identidade, Acesso e Painel (`contas`)
 * **RF01 — Autenticação Completa:** Login com redirecionamento automático na raiz (`/`), logout, cadastro de novos operadores com seleção de perfil e fluxo completo de recuperação de senha.
-**RF02 — Controle de Acesso por Perfil (RBAC):** Segregação de permissões entre **Recepção** (`Recepcao`), **Veterinário** (`Veterinario`) e **Administrador** (`is_superuser`) utilizando `@permission_required` e `perms`, com provisionamento automático dos grupos via `post_migrate`, além de proteção de sessão e invalidação de cache pós-logout.
+* **RF02 — Controle de Acesso por Perfil (RBAC):** Segregação de permissões entre **Recepção** (`Recepcao`), **Veterinário** (`Veterinario`) e **Administrador** (`is_superuser`) utilizando `@permission_required` e `perms`, com provisionamento automático dos grupos via `post_migrate`, além de proteção de sessão e invalidação de cache pós-logout.
 * **RF16 — Painel Operacional:** Indicadores em tempo real de tutores cadastrados, pacientes, consultas ativas, itens em estoque crítico, faturamento recebido e valores a receber.
 
 ### 2. Tutores e Pacientes (`clientes`)
