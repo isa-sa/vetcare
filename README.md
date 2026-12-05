@@ -1,6 +1,6 @@
 # VetCare — Sistema de Gestão para Clínicas Veterinárias
 
-Sistema web desenvolvido em **Python** e **Django** para gerenciamento operacional, clínico, de estoque e financeiro de clínicas veterinárias. O projeto adota o estilo arquitetural **Monólito Modular** com isolamento de regras de negócio em camada de serviços e controle de acesso baseado em papéis (RBAC).
+Sistema web desenvolvido em **Python** e **Django** para gerenciamento operacional, clínico, de estoque e financeiro de clínicas veterinárias. O projeto adota o estilo arquitetural **Monólito Modular** com isolamento de regras de negócio em camada de serviços e controle de acesso baseado em papéis.
 
 **Status Atual:** **80% dos Requisitos Funcionais implementados (16 de 20 RFs)** — Sprint 2 concluída.
 
@@ -12,7 +12,7 @@ O sistema está organizado em **6 domínios (Django Apps)** integrados:
 
 ### 1. Identidade, Acesso e Painel (`contas`)
 * **RF01 — Autenticação Completa:** Login com redirecionamento automático na raiz (`/`), logout, cadastro de novos operadores com seleção de perfil e fluxo completo de recuperação de senha.
-* **RF02 — Controle de Acesso por Perfil (RBAC):** Segregação de permissões entre **Recepção** (`Recepcao`), **Veterinário** (`Veterinario`) e **Administrador** (`is_superuser`), além de proteção de sessão e invalidação de cache de histórico após logout.
+* **RF02 — Controle de Acesso e Sessão:** Proteção de todas as rotas operacionais via `@login_required`, restrição do painel `/admin/` a superusuários (`is_superuser`), organização de grupos de usuários via Django Admin e invalidação de cache de histórico após logout.
 * **RF16 — Painel Operacional:** Indicadores em tempo real de tutores cadastrados, pacientes, consultas ativas, itens em estoque crítico, faturamento recebido e valores a receber.
 
 ### 2. Tutores e Pacientes (`clientes`)
@@ -46,7 +46,7 @@ O sistema está organizado em **6 domínios (Django Apps)** integrados:
   * Orquestração síncrona entre `ProntuarioService`, `EstoqueService` e `FinanceiroService` protegida por `@transaction.atomic` e bloqueio de linha (`select_for_update()`): em caso de saldo insuficiente no estoque, toda a operação sofre *rollback*.
   * Restrição condicional em nível de banco (`UniqueConstraint`) impedindo agendamentos simultâneos para o mesmo veterinário.
   * Relacionamentos protegidos com `on_delete=models.PROTECT` e tratamento explícito de `ProtectedError`.
-* **Segurança:** Rotas protegidas por `@login_required` e `@grupo_requerido`, mutações restritas a requisições `POST` com validação CSRF e credenciais isoladas em arquivo `.env`.
+* **Segurança:** Rotas protegidas por `@login_required` e `@permission_required`, mutações restritas a requisições `POST` com validação CSRF e credenciais isoladas em arquivo `.env`.
 
 ---
 
@@ -57,7 +57,7 @@ vetcare/
 ├── manage.py
 ├── .env                         # Variáveis de ambiente (SECRET_KEY, DEBUG)
 ├── webapp/                      # Configurações globais (settings.py, urls.py)
-├── contas/                      # Autenticação, RBAC (decorators/context) e Painel
+├── contas/                      # Autenticação e Painel
 ├── clientes/                    # CRUD de Tutores e Pets com ProtectedError
 ├── agendamentos/                # Calendário Diário e AgendamentoService
 ├── prontuario/                  # Atendimento Clínico, Prescrições e Vacinas

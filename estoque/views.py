@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -9,6 +9,7 @@ from .services import EstoqueService
 
 
 @login_required
+@permission_required
 def listar_estoque(request):
     produtos = Produto.objects.all()
     movimentacoes = MovimentacaoEstoque.objects.select_related('produto')[:10]
@@ -21,6 +22,7 @@ def listar_estoque(request):
 
 
 @login_required
+@permission_required
 def cadastrar_produto(request):
     if request.method == 'POST':
         form = ProdutoForm(request.POST)
@@ -34,6 +36,7 @@ def cadastrar_produto(request):
 
 
 @login_required
+@permission_required
 def editar_produto(request, produto_id):
     produto = get_object_or_404(Produto, id=produto_id)
     if request.method == 'POST':
@@ -48,6 +51,7 @@ def editar_produto(request, produto_id):
 
 
 @login_required
+@permission_required
 @require_POST
 def registrar_entrada_estoque(request, produto_id):
     try:

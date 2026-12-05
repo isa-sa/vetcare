@@ -7,14 +7,15 @@ from agendamentos.models import Consulta
 from .models import Prontuario
 from .forms import AtendimentoForm, VacinaForm
 from .services import ProntuarioService
+from .decorators import permission_required
 
-
+@permission_required
 @login_required
 def listar_prontuarios(request):
     prontuarios = Prontuario.objects.select_related('pet', 'pet__tutor', 'veterinario').prefetch_related('prescricoes').all()
     return render(request, 'prontuario/lista.html', {'prontuarios': prontuarios})
 
-
+@permission_required
 @login_required
 def registrar_atendimento(request, consulta_id=None):
     consulta = get_object_or_404(Consulta, id=consulta_id) if consulta_id else None
@@ -53,7 +54,7 @@ def registrar_atendimento(request, consulta_id=None):
         'consulta': consulta,
     })
 
-
+@permission_required
 @login_required
 def historico_pet(request, pet_id):
     pet = get_object_or_404(Pet.objects.select_related('tutor'), id=pet_id)
@@ -65,7 +66,7 @@ def historico_pet(request, pet_id):
         'vacinas': vacinas,
     })
 
-
+@permission_required
 @login_required
 def registrar_vacina(request, pet_id):
     pet = get_object_or_404(Pet, id=pet_id)
