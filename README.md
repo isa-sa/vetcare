@@ -12,7 +12,7 @@ O sistema está organizado em **6 domínios (Django Apps)** integrados:
 
 ### 1. Identidade, Acesso e Painel (`contas`)
 * **RF01 — Autenticação Completa:** Login com redirecionamento automático na raiz (`/`), logout, cadastro de novos operadores com seleção de perfil e fluxo completo de recuperação de senha.
-* **RF02 — Controle de Acesso e Sessão:** Proteção de todas as rotas operacionais via `@login_required`, restrição do painel `/admin/` a superusuários (`is_superuser`), organização de grupos de usuários via Django Admin e invalidação de cache de histórico após logout.
+**RF02 — Controle de Acesso por Perfil (RBAC):** Segregação de permissões entre **Recepção** (`Recepcao`), **Veterinário** (`Veterinario`) e **Administrador** (`is_superuser`) utilizando `@permission_required` e `perms`, com provisionamento automático dos grupos via `post_migrate`, além de proteção de sessão e invalidação de cache pós-logout.
 * **RF16 — Painel Operacional:** Indicadores em tempo real de tutores cadastrados, pacientes, consultas ativas, itens em estoque crítico, faturamento recebido e valores a receber.
 
 ### 2. Tutores e Pacientes (`clientes`)
@@ -46,7 +46,10 @@ O sistema está organizado em **6 domínios (Django Apps)** integrados:
   * Orquestração síncrona entre `ProntuarioService`, `EstoqueService` e `FinanceiroService` protegida por `@transaction.atomic` e bloqueio de linha (`select_for_update()`): em caso de saldo insuficiente no estoque, toda a operação sofre *rollback*.
   * Restrição condicional em nível de banco (`UniqueConstraint`) impedindo agendamentos simultâneos para o mesmo veterinário.
   * Relacionamentos protegidos com `on_delete=models.PROTECT` e tratamento explícito de `ProtectedError`.
-* **Segurança:** Rotas protegidas por `@login_required` e `@permission_required`, mutações restritas a requisições `POST` com validação CSRF e credenciais isoladas em arquivo `.env`.
+* **Segurança e Controle de Acesso:**
+  * Rotas protegidas por `@login_required` e `@permission_required(..., login_url='painel')`.
+  * Provisionamento automático dos grupos `Recepcao` e `Veterinario` e de suas respectivas permissões de modelo via sinal `post_migrate` (`ContasConfig`).
+  * Mutações restritas a requisições `POST` com validação CSRF e credenciais isoladas em arquivo `.env`.
 
 ---
 
@@ -132,6 +135,8 @@ Acesse **`http://127.0.0.1:8000/`** no navegador.
 * **Administrador (`superuser`):** Acesso irrestrito a todos os módulos e ao painel administrativo (`/admin/`).
 * **Recepção (`Recepcao`):** Acesso ao Painel, Tutores e Pets (CRUD completo), Agenda Diária (marcação e cancelamento de consultas) e Financeiro (faturas e recebimentos).
 * **Veterinário (`Veterinario`):** Acesso ao Painel, Tutores e Pets (consulta e edição), Agenda Diária, Prontuário Eletrônico, Vacinação e Controle de Estoque.
+
+Para atribuir um operador cadastrado a um perfil, acesse **`/admin/` → Usuários**, selecione o usuário e mova `Recepcao` ou `Veterinario` para **Grupos escolhidos**.
 
 ---
 

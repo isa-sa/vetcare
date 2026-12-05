@@ -9,7 +9,7 @@ from .services import EstoqueService
 
 
 @login_required
-@permission_required
+@permission_required('estoque.view_produto', login_url='painel')
 def listar_estoque(request):
     produtos = Produto.objects.all()
     movimentacoes = MovimentacaoEstoque.objects.select_related('produto')[:10]
@@ -22,7 +22,7 @@ def listar_estoque(request):
 
 
 @login_required
-@permission_required
+@permission_required('estoque.add_produto', login_url='painel')
 def cadastrar_produto(request):
     if request.method == 'POST':
         form = ProdutoForm(request.POST)
@@ -36,7 +36,7 @@ def cadastrar_produto(request):
 
 
 @login_required
-@permission_required
+@permission_required('estoque.change_produto', login_url='painel')
 def editar_produto(request, produto_id):
     produto = get_object_or_404(Produto, id=produto_id)
     if request.method == 'POST':
@@ -51,7 +51,7 @@ def editar_produto(request, produto_id):
 
 
 @login_required
-@permission_required
+@permission_required('estoque.change_produto', login_url='painel')
 @require_POST
 def registrar_entrada_estoque(request, produto_id):
     try:

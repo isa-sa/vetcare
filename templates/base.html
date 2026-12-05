@@ -36,7 +36,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             {% if user.is_authenticated %}
-            <ul class="navbar-nav me-auto">
+          <ul class="navbar-nav me-auto">
     <li class="nav-item">
         <a class="nav-link" href="{% url 'painel' %}">Início</a>
     </li>
@@ -46,15 +46,21 @@
     <li class="nav-item">
         <a class="nav-link" href="{% url 'listar_agenda' %}">Agenda Diária</a>
     </li>
+    {% if perms.prontuario.view_prontuario %}
     <li class="nav-item">
         <a class="nav-link" href="{% url 'listar_prontuarios' %}">Prontuários</a>
     </li>
+    {% endif %}
+    {% if perms.estoque.view_produto %}
     <li class="nav-item">
         <a class="nav-link" href="{% url 'listar_estoque' %}">Estoque</a>
     </li>
+    {% endif %}
+    {% if perms.financeiro.view_fatura %}
     <li class="nav-item">
         <a class="nav-link" href="{% url 'listar_faturas' %}">Financeiro</a>
     </li>
+    {% endif %}
 </ul>
             <span class="navbar-text text-white me-3">
                 Olá, <strong>{{ user.username }}</strong>

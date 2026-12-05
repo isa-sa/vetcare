@@ -10,7 +10,7 @@ from .services import FinanceiroService
 
 
 @login_required
-@permission_required
+@permission_required('financeiro.view_fatura', login_url='painel')
 def listar_faturas(request):
     faturas = Fatura.objects.select_related('tutor', 'consulta').all()
     total_recebido = faturas.filter(status='PAGA').aggregate(Sum('valor_total'))['valor_total__sum'] or 0
@@ -23,7 +23,7 @@ def listar_faturas(request):
 
 
 @login_required
-@permission_required
+@permission_required('financeiro.add_fatura', login_url='painel')
 def nova_fatura(request):
     if request.method == 'POST':
         form = FaturaForm(request.POST)
@@ -44,7 +44,7 @@ def nova_fatura(request):
 
 
 @login_required
-@permission_required
+@permission_required('financeiro.change_fatura', login_url='painel')
 @require_POST
 def registrar_pagamento(request, fatura_id):
     forma = request.POST.get('forma_pagamento', 'PIX')
@@ -57,7 +57,7 @@ def registrar_pagamento(request, fatura_id):
 
 
 @login_required
-@permission_required
+@permission_required('financeiro.change_fatura', login_url='painel')
 @require_POST
 def cancelar_fatura(request, fatura_id):
     try:
